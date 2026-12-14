@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  html,body { margin:0; height:100%; background:#000; color:#e6edf3; font:16px/1.5 'JetBrains Mono', monospace; }
+  #lamp { position:fixed; inset:0; background:#000; transition:background 30ms; }
+  #lamp.on { background:#fff; }
+  #ui { position:fixed; left:0; right:0; bottom:0; padding:16px; background:rgba(13,17,23,.92); border-top:1px solid #30363d; z-index:2; }
+  #ui.playing { opacity:.15; }
+  h1 { font-family:'Press Start 2P'; font-size:14px; color:#3ddc84; margin:0 0 6px; }
+  .dim { color:#8b949e; font-size:13px; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  button { flex:1; font-family:'Press Start 2P'; font-size:11px; padding:14px 6px; border:0; border-radius:4px; background:#3ddc84; color:#0d1117; }
+  button.alt { background:transparent; color:#8b949e; border:1px solid #30363d; }
+  #status { font-family:'Press Start 2P'; font-size:10px; color:#ffd23f; margin-top:10px; min-height:14px; }
+  #chart { display:none; position:fixed; inset:0; background:#0d1117; z-index:3; padding:16px; overflow:auto; }
+  #chart table { width:100%; border-collapse:collapse; font-size:17px; }
+  #chart td { padding:4px 6px; border-bottom:1px solid #21262d; }
+  #chart td.l { color:#ffd23f; font-weight:700; width:12%; }
+</style>
+</head>
+<body>
+<div id="lamp"></div>
+<div id="ui">
+  <h1>&gt; LIGHT MESSAGE</h1>
+  <div class="dim">For team <b style="color:#e6edf3"><?= data.team ?></b>. Watch the screen.
+    Short flash = dot &middot; Long flash = dash. Short dark = next signal &middot; Longer dark = next letter. The message repeats.</div>
+  <div class="row">
+    <button id="play">&#9654; PLAY</button>
+    <button class="alt" id="speed">SPEED: NORMAL</button>
+  </div>
+  <div class="row">
+    <button class="alt" id="snd">SOUND: OFF</button>
+    <button class="alt" id="chartBtn">MORSE TABLE</button>
+  </div>
+  <div id="status"></div>
+</div>
+<div id="chart"><button class="alt" id="chartClose" style="width:100%;margin-bottom:10px">CLOSE</button><table id="chartTbl"></table></div>
+<script>
+const DATA = <?!= JSON.stringify(data) ?>;
+const M = { A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....', I:'..', J:'.---', K:'-.-', L:'.-..', M:'--',
+  N:'-.', O:'---', P:'.--.', Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-', Y:'-.--', Z:'--..' };
+const $ = id => document.getElementById(id);
+const keys = Object.keys(M); let h = '';
+for (let i = 0; i < keys.length; i += 2) h += '<tr><td class="l">' + keys[i] + '</td><td>' + M[keys[i]].replace(/\./g, '&#9679; ').replace(/-/g, '&#9644; ') +
+  '</td><td class="l">' + (keys[i + 1] || '') + '</td><td>' + (M[keys[i + 1]] || '').replace(/\./g, '&#9679; ').replace(/-/g, '&#9644; ') + '</td></tr>';
+$('chartTbl').innerHTML = h;
+$('chartBtn').onclick = () => $('chart').style.display = 'block';
+$('chartClose').onclick = () => $('chart').style.display = 'none';
+
+const SPEEDS = [['SLOW', 650], ['NORMAL', 420], ['FAST', 260]];
+let sp = 1, sound = false, run = 0, ac = null, osc = null, gain = null;
+$('speed').onclick = () => { sp = (sp + 1) % 3; $('speed').textContent = 'SPEED: ' + SPEEDS[sp][0]; };
+$('snd').onclick = () => { sound = !sound; $('snd').textContent = 'SOUND: ' + (sound ? 'ON' : 'OFF'); };
+
+function light(on) {
+  $('lamp').classList.toggle('on', on);
+  if (sound && gain) gain.gain.setTargetAtTime(on ? 0.25 : 0, ac.currentTime, 0.005);
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function play() {
+  const my = ++run;
+  if (sound && !ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); gain = ac.createGain();
+    osc.frequency.value = 650; gain.gain.value = 0; osc.connect(gain).connect(ac.destination); osc.start(); } catch (e) {} }
+  $('ui').classList.add('playing'); $('play').textContent = '■ STOP';
+  const letters = DATA.pattern.split(' ');
+  while (my === run) {
+    $('status').textContent = 'TRANSMITTING...';
+    for (let li = 0; li < letters.length && my === run; li++) {
+      for (let k = 0; k < letters[li].length && my === run; k++) {
+        const u = SPEEDS[sp][1];
+        light(true); await wait(letters[li][k] === '.' ? u : u * 3);
+        light(false); await wait(u);
+      }
+      await wait(SPEEDS[sp][1] * 2.5);
+    }
+    if (my !== run) break;
+    $('status').textContent = '— END OF MESSAGE · REPEATING —';
+    $('ui').classList.remove('playing');
+    await wait(4000);
+    $('ui').classList.add('playing');
+  }
+}
+function stop() { run++; light(false); $('ui').classList.remove('playing'); $('play').innerHTML = '&#9654; PLAY'; $('status').textContent = ''; }
+$('play').onclick = () => { if ($('ui').classList.contains('playing') || $('status').textContent) stop(); else play(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+Time,Code,Team,Action,Detail
+12/10/2026 10:05:10,HNST1,Honest Hackers,register,"Ana Test, Ben Test, Cal Test"
+12/10/2026 10:09:00,HNST1,Honest Hackers,solve,Layer 1 (Boot password)
+12/10/2026 10:11:00,HNST1,Honest Hackers,scan,Layer 2
+12/10/2026 10:13:30,HNST1,Honest Hackers,wrong,Layer 2: ABCDE
+12/10/2026 10:15:40,HNST1,Honest Hackers,solve,Layer 2 (Library cipher)
+12/10/2026 10:17:00,HNST1,Honest Hackers,scan,Layer 3
+12/10/2026 10:21:30,HNST1,Honest Hackers,solve,Layer 3 (Server log)
+12/10/2026 13:00:00,HNST1,Honest Hackers,solve,Layer 4 (Staircase bits)
+12/10/2026 13:02:00,HNST1,Honest Hackers,scan,Layer 5
+12/10/2026 13:05:30,HNST1,Honest Hackers,solve,Layer 5 (Python brain)
+12/10/2026 13:06:00,HNST1,Honest Hackers,email,x@example.com
+12/10/2026 13:12:00,HNST1,Honest Hackers,solve,Layer 6 (Signal from the server)
+12/10/2026 13:13:00,HNST1,Honest Hackers,scan,Layer 7
+12/10/2026 13:14:00,HNST1,Honest Hackers,terminal,LOGIC 1
+12/10/2026 13:15:30,HNST1,Honest Hackers,solve,Layer 7 (Terminal hack)
+12/10/2026 13:19:40,HNST1,Honest Hackers,solve,Layer 8 (Infinite loop?)
+12/10/2026 14:11:00,HNST1,Honest Hackers,scan,Layer 9
+12/10/2026 14:12:00,HNST1,Honest Hackers,solve,Layer 9 (Final login)
+12/10/2026 11:30:00,SPDY2,Speedy Gonzales,register,"Dan Test, Eve Test, Fay Test"
+12/10/2026 11:30:40,SPDY2,Speedy Gonzales,solve,Layer 1 (Boot password)
+12/10/2026 11:33:00,SPDY2,Speedy Gonzales,scan,Layer 2
+12/10/2026 11:34:00,SPDY2,Speedy Gonzales,solve,Layer 2 (Library cipher)
+12/10/2026 11:35:00,SPDY2,Speedy Gonzales,scan,Layer 3
+12/10/2026 11:36:10,SPDY2,Speedy Gonzales,solve,Layer 3 (Server log)
+12/10/2026 11:38:00,SPDY2,Speedy Gonzales,solve,Layer 4 (Staircase bits)
+12/10/2026 11:39:00,SPDY2,Speedy Gonzales,scan,Layer 5
+12/10/2026 11:39:30,SPDY2,Speedy Gonzales,solve,Layer 5 (Python brain)
+12/10/2026 11:40:00,SPDY2,Speedy Gonzales,email,y@example.com
+12/10/2026 11:43:00,SPDY2,Speedy Gonzales,solve,Layer 6 (Signal from the server)
+12/10/2026 11:44:00,SPDY2,Speedy Gonzales,scan,Layer 7
+12/10/2026 11:44:20,SPDY2,Speedy Gonzales,solve,Layer 7 (Terminal hack)
+12/10/2026 11:44:50,SPDY2,Speedy Gonzales,solve,Layer 8 (Infinite loop?)

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1920px; height:1080px; background:#0d1117; color:#e6edf3; font-family:'DejaVu Sans Mono', monospace; position:relative; overflow:hidden; }
+  .grid { position:absolute; inset:0; background:
+      linear-gradient(rgba(61,220,132,.05) 1px, transparent 1px) 0 0/48px 48px,
+      linear-gradient(90deg, rgba(61,220,132,.05) 1px, transparent 1px) 0 0/48px 48px; }
+  #conf { position:absolute; inset:0; z-index:1; pointer-events:none; }
+  .top, .podium, .special, .note { z-index:2; }
+  .top { position:absolute; top:58px; left:0; right:0; text-align:center; }
+  .tag { font-size:26px; color:#8b949e; letter-spacing:4px; }
+  .tag b { color:#3ddc84; }
+  h1 { font-family:'Archivo Black', sans-serif; font-size:104px; color:#3ddc84; letter-spacing:6px; margin-top:12px;
+       text-shadow:0 0 30px rgba(61,220,132,.55); }
+  .sub { font-size:30px; color:#ffd23f; margin-top:6px; letter-spacing:2px; }
+  .podium { position:absolute; left:120px; right:120px; top:300px; height:500px; display:grid; grid-template-columns:1fr 1.18fr 1fr; gap:40px; align-items:end; }
+  .card { background:#161b22; border:3px solid #30363d; border-radius:14px; padding:34px 30px 30px; text-align:center; position:relative; }
+  .card .rank { font-family:'Archivo Black', sans-serif; font-size:84px; line-height:1; }
+  .card .medal { font-size:30px; letter-spacing:6px; margin-top:8px; }
+  .card .name { font-family:'Archivo Black', sans-serif; font-size:46px; margin:22px 0 14px; color:#fff; }
+  .card .mem { font-size:22px; color:#8b949e; line-height:1.55; }
+  .card .score { margin-top:22px; font-size:26px; color:#e6edf3; }
+  .card .score b { color:#3ddc84; }
+  .g1 { border-color:#ffd23f; box-shadow:0 0 50px rgba(255,210,63,.35); padding-top:44px; padding-bottom:40px; }
+  .g1 .rank, .g1 .medal { color:#ffd23f; }
+  .g2 { border-color:#c9d1d9; }
+  .g2 .rank, .g2 .medal { color:#c9d1d9; }
+  .g3 { border-color:#cd7f32; }
+  .g3 .rank, .g3 .medal { color:#cd7f32; }
+  .special { position:absolute; left:420px; right:420px; top:828px; height:140px; border:3px dashed #58a6ff; border-radius:14px;
+             display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:rgba(13,17,23,.92); text-align:center; }
+  .special .s1 { font-size:26px; color:#58a6ff; letter-spacing:3px; }
+  .special .s2 { font-family:'Archivo Black', sans-serif; font-size:44px; color:#fff; }
+  .special .s3 { font-size:21px; color:#8b949e; }
+  .note { position:absolute; bottom:34px; left:0; right:0; text-align:center; font-size:19px; color:#8b949e; }
+  .note b { color:#c9d1d9; }
+</style></head>
+<body>
+<div class="grid"></div>
+<canvas id="conf" width="1920" height="1080"></canvas>
+<div class="top">
+  <div class="tag">&gt; IT WEEK 2026 &middot; ESCAPE HUNT &middot; <b>SYSTEM UNLOCKED</b></div>
+  <h1>LOCKDOWN WINNERS</h1>
+  <div class="sub">BYTE has been defeated. Congratulations, hackers!</div>
+</div>
+<div class="podium">
+  <div class="card g2"><div class="rank">2</div><div class="medal">SILVER</div><div class="name" id="n2"></div><div class="mem" id="m2"></div><div class="score" id="s2"></div></div>
+  <div class="card g1"><div class="rank">1</div><div class="medal">GOLD</div><div class="name" id="n1"></div><div class="mem" id="m1"></div><div class="score" id="s1"></div></div>
+  <div class="card g3"><div class="rank">3</div><div class="medal">BRONZE</div><div class="name" id="n3"></div><div class="mem" id="m3"></div><div class="score" id="s3"></div></div>
+</div>
+<div class="special">
+  <div class="s1" id="sa"></div>
+  <div class="s2" id="sn"></div>
+  <div class="s3" id="sm"></div>
+</div>
+<div class="note">How the winners were chosen: <b>score = active playing time</b> (pauses between breaks not counted) <b>+ 5 minutes for every hint</b>. All answers were checked for fair play.</div>
+<script>
+// ======= EDIT THE WINNERS HERE =======
+const WINNERS = {
+  places: [
+    { team: 'Team One',   members: ['Name Surname', 'Name Surname', 'Name Surname'], score: '49 min' },
+    { team: 'Team Two',   members: ['Name Surname', 'Name Surname', 'Name Surname'], score: '77 min' },
+    { team: 'Team Three', members: ['Name Surname', 'Name Surname', 'Name Surname'], score: '79 min' },
+  ],
+  special: { title: 'MOST DETERMINED HACKERS', team: 'Team Four', members: ['Name Surname', 'Name Surname', 'Name Surname'] },
+};
+// =====================================
+WINNERS.places.forEach((p, i) => {
+  const n = i + 1, txt = (id, v) => { document.getElementById(id).textContent = v; };
+  txt('n' + n, p.team); document.getElementById('m' + n).innerHTML = p.members.map(m => m.replace(/[<&>]/g, '')).join('<br>');
+  document.getElementById('s' + n).innerHTML = 'score <b>' + p.score.replace(/[<&>]/g, '') + '</b>';
+});
+document.getElementById('sa').innerHTML = '&#9733; SPECIAL AWARD &middot; ' + WINNERS.special.title.replace(/[<&>]/g, '') + ' &#9733;';
+document.getElementById('sn').textContent = WINNERS.special.team;
+document.getElementById('sm').textContent = WINNERS.special.members.join(' · ');
+const cv = document.getElementById('conf'), g = cv.getContext('2d');
+const C = ['#3ddc84', '#ffd23f', '#58a6ff', '#ff4fa3', '#ffffff'];
+let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+// rain confetti + bursts
+const rain = Array.from({ length: 100 }, () => ({ x: rnd() * 1920, y0: rnd() * 1300, v: 90 + rnd() * 120, s: 10 + rnd() * 14, r: rnd() * 6, vr: (rnd() - .5) * 4, sw: 20 + rnd() * 40, c: C[Math.floor(rnd() * 5)] }));
+const bursts = [[2.0, 1548, 560], [2.8, 372, 560], [3.7, 960, 540]].map(([t0, x, y]) => ({ t0, p: Array.from({ length: 90 }, () => {
+  const a = rnd() * Math.PI * 2, sp = 500 + rnd() * 900; return { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 400, s: 9 + rnd() * 12, r: rnd() * 6, vr: (rnd() - .5) * 10, c: C[Math.floor(rnd() * 5)] }; }) }));
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const back = x => { if (x <= 0) return 0; if (x >= 1) return 1; const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const el = s => document.querySelector(s);
+function piece(p) { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); }
+window.render = t => {
+  const tag = el('.tag'), h1 = el('h1'), sub = el('.sub');
+  tag.style.opacity = ease(t / .5);
+  const k = back((t - .2) / .7); h1.style.opacity = ease((t - .2) / .4); h1.style.transform = 'scale(' + (0.6 + 0.4 * k) + ')';
+  h1.style.textShadow = '0 0 ' + (30 + 20 * Math.sin(t * 3)) + 'px rgba(61,220,132,.6)';
+  sub.style.opacity = ease((t - .9) / .5);
+  [['.g3', 1.6], ['.g2', 2.4], ['.g1', 3.3]].forEach(([q, t0]) => {
+    const c = el(q), k = back((t - t0) / .7);
+    c.style.opacity = ease((t - t0) / .3); c.style.transform = 'translateY(' + (260 * (1 - k)) + 'px)';
+  });
+  const g1 = el('.g1'); if (t > 4) g1.style.boxShadow = '0 0 ' + (50 + 30 * Math.sin((t - 4) * 4)) + 'px rgba(255,210,63,' + (.35 + .15 * Math.sin((t - 4) * 4)) + ')';
+  const sp = el('.special'), ks = back((t - 4.6) / .7); sp.style.opacity = ease((t - 4.6) / .4); sp.style.transform = 'scale(' + (0.7 + 0.3 * ks) + ')';
+  el('.note').style.opacity = ease((t - 5.6) / .6);
+  g.clearRect(0, 0, 1920, 1080);
+  const rainOn = ease((t - 3.3) / 1);
+  if (rainOn > 0) rain.forEach(p => { const tt = t - 3.3; const y = ((p.y0 + p.v * tt) % 1300) - 150; piece({ x: p.x + Math.sin(tt * 2 + p.sw) * p.sw, y, s: p.s, r: p.r + p.vr * tt, c: p.c }); });
+  bursts.forEach(b => { const tt = t - b.t0; if (tt < 0 || tt > 3) return; g.globalAlpha = 1 - Math.max(0, tt - 2); b.p.forEach(p => piece({ x: p.x + p.vx * tt * .6, y: p.y + p.vy * tt * .6 + 700 * tt * tt, s: p.s, r: p.r + p.vr * tt, c: p.c })); g.globalAlpha = 1; });
+};
+window.render(0);
+</script>
+</body></html>

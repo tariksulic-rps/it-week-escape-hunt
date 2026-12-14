@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --txt:#e6edf3; --dim:#8b949e; --green:#3ddc84; --yellow:#ffd23f; --blue:#58a6ff; --pink:#ff4fa3; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font-family:'JetBrains Mono', monospace; overflow:hidden; }
+  body:before { content:''; position:fixed; inset:0; pointer-events:none; z-index:9;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px); }
+  .wrap { display:grid; grid-template-columns:32% 68%; height:100vh; }
+  .left { padding:3vh 2.4vw; border-right:2px solid var(--line); display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .logo { font-family:'Press Start 2P'; font-size:4.2vw; color:var(--green); text-shadow:0 0 2vw rgba(61,220,132,.6); margin-top:1vh; }
+  .sub { font-family:'Press Start 2P'; font-size:1vw; color:var(--dim); margin:1.6vh 0 2.5vh; line-height:1.8; }
+  #qr { background:#fff; padding:1.2vw; border-radius:.6vw; }
+  #qr img, #qr canvas { width:21vw !important; height:21vw !important; display:block; }
+  .scan { font-family:'Press Start 2P'; font-size:1.3vw; color:var(--yellow); margin:2.5vh 0 1.5vh; animation:blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.35; } }
+  .rules { font-size:1.15vw; color:var(--dim); line-height:1.7; text-align:left; }
+  .rules b { color:var(--txt); }
+  .right { padding:3vh 2.4vw; display:flex; flex-direction:column; min-width:0; }
+  .head { display:flex; justify-content:space-between; align-items:baseline; }
+  h1 { font-family:'Press Start 2P'; font-size:2vw; color:var(--blue); margin:0 0 2vh; }
+  .stats { font-size:1.2vw; color:var(--dim); }
+  .stats b { color:var(--green); }
+  table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  th { font-family:'Press Start 2P'; font-size:.8vw; color:var(--dim); text-align:left; padding:0 .6vw 1vh; }
+  td { padding:1.05vh .6vw; font-size:1.45vw; border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  td.rk { font-family:'Press Start 2P'; font-size:1.1vw; color:var(--dim); width:4.5vw; }
+  tr.r1 td.rk { color:#ffd23f; } tr.r2 td.rk { color:#c0c0c0; } tr.r3 td.rk { color:#cd7f32; }
+  td.tm b { display:block; } td.tm small { color:var(--dim); font-size:1vw; }
+  .bar { display:flex; gap:.25vw; } .bar i { flex:1; height:1.4vh; background:#21262d; border-radius:2px; }
+  .bar i.on { background:var(--green); box-shadow:0 0 .5vw rgba(61,220,132,.6); }
+  .fin { font-family:'Press Start 2P'; font-size:.8vw; color:var(--green); }
+  td.t { text-align:right; color:var(--dim); width:9vw; }
+  .page { color:var(--dim); font-size:1vw; text-align:right; margin-top:1vh; }
+  .feed { margin-top:auto; border-top:2px solid var(--line); padding-top:1.5vh; font-size:1.15vw; color:var(--dim); height:13vh; overflow:hidden; }
+  .feed div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .feed b { color:var(--green); } .feed .n { color:var(--txt); }
+  tr.won td { background:rgba(255,210,63,.10); } tr.won td.tm b { color:#ffd23f; }
+  tr.won .bar i.on { background:#ffd23f; box-shadow:0 0 .5vw rgba(255,210,63,.7); }
+  #party { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; z-index:10;
+    background:rgba(13,17,23,.85); text-align:center; }
+  #party .a { font-family:'Press Start 2P'; font-size:2.2vw; color:#ffd23f; }
+  #party .b { font-family:'Press Start 2P'; font-size:5vw; color:#3ddc84; margin:3vh 4vw; text-shadow:0 0 2vw rgba(61,220,132,.8); line-height:1.3; }
+  #party .c { font-size:1.6vw; color:#e6edf3; }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:11; }
+  .empty { color:var(--dim); font-size:1.6vw; padding:6vh 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <div class="logo"><?= data.game ?></div>
+    <div class="sub"><?= data.event ?><br>ESCAPE HUNT</div>
+    <div id="qr"></div>
+    <div class="scan">SCAN TO START</div>
+    <div class="rules">
+      &gt; Teams of <b>3</b>, one phone is enough<br>
+      &gt; <b><?= data.total ?> layers</b>, easy to hard<br>
+      &gt; Every team gets its own<br>&nbsp;&nbsp;passwords. Write them down!<br>
+      &gt; Hints cost <b>+<?= data.penalty ?> min</b><br>
+      &gt; Play in the breaks. Your<br>&nbsp;&nbsp;progress is saved.
+    </div>
+  </div>
+  <div class="right">
+    <div class="head"><h1>&#127942; LIVE LEADERBOARD</h1><div class="stats" id="stats"></div></div>
+    <table><thead><tr><th>#</th><th style="width:34%">TEAM</th><th style="width:30%">PROGRESS</th><th style="width:15%">LAYER</th><th style="text-align:right">FINISH</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+    <div class="empty" id="empty">No teams yet. Be the first!</div>
+    <div class="page" id="page"></div>
+    <div class="feed" id="feed"></div>
+  </div>
+</div>
+<div id="party"><div class="a">&#128275; SYSTEM UNLOCKED BY</div><div class="b" id="partyName"></div><div class="c" id="partyInfo"></div></div>
+<canvas id="confetti"></canvas>
+<script>
+const DATA = <?!= JSON.stringify(data) ?>;
+const PER_PAGE = 8;
+let board = null, pageIdx = 0, known = null, queue = [];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+try { new QRCode(document.getElementById('qr'), { text: DATA.appUrl, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M }); }
+catch (e) { document.getElementById('qr').textContent = DATA.appUrl; }
+
+function load() {
+  google.script.run.withSuccessHandler(b => { board = b; celebrate(); render(); }).withFailureHandler(() => {}).apiBoard();
+}
+function render() {
+  if (!board) return;
+  const rows = board.rows, pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+  if (pageIdx >= pages) pageIdx = 0;
+  document.getElementById('empty').style.display = rows.length ? 'none' : 'block';
+  document.getElementById('stats').innerHTML = '<b>' + rows.length + '</b> teams &middot; <b>' + board.finished.length + '</b> escaped';
+  document.getElementById('rows').innerHTML = rows.slice(pageIdx * PER_PAGE, (pageIdx + 1) * PER_PAGE).map((r, i) => {
+    const n = pageIdx * PER_PAGE + i + 1;
+    let bar = ''; for (let k = 0; k < board.total; k++) bar += '<i class="' + (k < r.done ? 'on' : '') + '"></i>';
+    return '<tr class="r' + n + (r.finished ? ' won' : '') + '"><td class="rk">' + n + '</td><td class="tm"><b>' + esc(r.name) + '</b><small>' + esc(r.members) + '</small></td>' +
+      '<td><div class="bar">' + bar + '</div></td><td>' + (r.finished ? '<span class="fin">ESCAPED</span>' : r.done + '/' + board.total) +
+      (r.hints ? ' <small style="color:#ffd23f">&#128161;' + r.hints + '</small>' : '') + '</td><td class="t">' + r.time + '</td></tr>';
+  }).join('');
+  document.getElementById('page').textContent = pages > 1 ? 'page ' + (pageIdx + 1) + ' / ' + pages : '';
+  document.getElementById('feed').innerHTML = board.events.map(e =>
+    '<div>' + e.time + ' &gt; <span class="n">' + esc(e.team) + '</span> <b>' + esc(e.what) + '</b></div>').join('');
+}
+function celebrate() {
+  if (known === null) { known = board.finished.slice(); return; }
+  board.finished.forEach(n => { if (known.indexOf(n) < 0) { known.push(n); queue.push(n); } });
+  if (queue.length && document.getElementById('party').style.display !== 'flex') party(queue.shift());
+}
+function party(name) {
+  const r = board.rows.find(x => x.name === name) || {};
+  const place = board.rows.filter(x => x.finished).findIndex(x => x.name === name) + 1;
+  document.getElementById('partyName').textContent = name;
+  document.getElementById('partyInfo').textContent = (r.members || '') + '  \u00b7  #' + place + ' to escape  \u00b7  ' + (r.time || '');
+  const P = document.getElementById('party'); P.style.display = 'flex';
+  confetti(9000);
+  setTimeout(() => { P.style.display = 'none'; if (queue.length) setTimeout(() => party(queue.shift()), 800); }, 10000);
+}
+function confetti(ms) {
+  const cv = document.getElementById('confetti'), g = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const C = ['#3ddc84', '#ffd23f', '#58a6ff', '#ff4fa3', '#ffffff'];
+  const P = Array.from({ length: 300 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height, s: 8 + Math.random() * 12,
+    vy: 3 + Math.random() * 5, vx: -2 + Math.random() * 4, r: Math.random() * 6, c: C[Math.floor(Math.random() * C.length)] }));
+  const end = Date.now() + ms;
+  (function f() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.y += p.vy; p.x += p.vx; p.r += .08; if (p.y > cv.height && Date.now() < end) { p.y = -10; p.x = Math.random() * cv.width; }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+    if (Date.now() < end + 4000) requestAnimationFrame(f); else g.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+load();
+setInterval(load, 10000);
+setInterval(() => { pageIdx++; render(); }, 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  @page { size:A4; margin:10mm; }
+  * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; font-family:'JetBrains Mono', monospace; color:#111; background:#ddd; }
+  .bar { background:#0d1117; color:#3ddc84; padding:14px 20px; font-family:'Press Start 2P'; font-size:12px; position:sticky; top:0; z-index:5; }
+  .bar button { margin-left:16px; font-family:'Press Start 2P'; font-size:11px; padding:8px 12px; background:#3ddc84; border:0; cursor:pointer; }
+  .sheet { width:190mm; height:277mm; margin:10mm auto; background:#fff; page-break-after:always; break-after:page; overflow:hidden; display:flex; flex-direction:column; }
+  .half { height:138.5mm; border-bottom:1px dashed #999; display:flex; align-items:center; justify-content:center; }
+  .half:last-child { border-bottom:0; }
+  .gate { width:100%; height:100%; background:#0d1117; color:#e6edf3; display:flex; align-items:center; gap:10mm; padding:10mm 14mm; }
+  .gate .qr { background:#fff; padding:4mm; } .gate .qr img, .gate .qr canvas { width:78mm !important; height:78mm !important; display:block; }
+  .gate h2 { font-family:'Press Start 2P'; font-size:20px; color:#3ddc84; margin:0 0 6mm; line-height:1.5; }
+  .gate .t { font-size:15px; line-height:1.6; }
+  .gate .code { font-family:'Press Start 2P'; font-size:16px; color:#ffd23f; margin-top:6mm; }
+  .gate .place { font-size:10px; color:#8b949e; margin-top:6mm; }
+  .letter { width:100%; height:100%; background:#0d1117; color:#3ddc84; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+  .letter .L { font-family:'Press Start 2P'; font-size:72mm; line-height:1; text-shadow:0 0 6mm rgba(61,220,132,.5); }
+  .letter .B { font-family:'Press Start 2P'; font-size:12mm; color:#ffd23f; margin-top:8mm; letter-spacing:3mm; }
+  .letter .tag { position:absolute; top:6mm; left:8mm; font-family:'Press Start 2P'; font-size:10px; color:#8b949e; }
+  .start { width:100%; height:100%; background:#0d1117; color:#e6edf3; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .start h1 { font-family:'Press Start 2P'; font-size:44px; color:#3ddc84; margin:0 0 6mm; }
+  .start .qr { background:#fff; padding:5mm; } .start .qr img, .start .qr canvas { width:150mm !important; height:150mm !important; }
+  .start p { font-family:'Press Start 2P'; font-size:18px; color:#ffd23f; }
+  .org { padding:10mm 12mm; font-size:12px; }
+  .org h1 { font-family:'Press Start 2P'; font-size:18px; margin:0 0 4mm; }
+  .org table { width:100%; border-collapse:collapse; margin:3mm 0 6mm; }
+  .org td, .org th { border:1px solid #999; padding:4px 6px; text-align:left; vertical-align:top; }
+  .org th { background:#eee; }
+  .org .warn { background:#fff3c4; padding:3mm; border:1px solid #e0b000; margin-bottom:5mm; }
+  table.key { border-collapse:collapse; margin:6mm auto; }
+  table.key td { width:12mm; height:14mm; text-align:center; font-family:'Press Start 2P'; font-size:20px; border:1px solid #30363d; }
+  table.key td.n { color:#e6edf3; } table.key td.s { color:#ffd23f; background:#161b22; }
+  .logp { width:100%; height:100%; background:#0d1117; color:#3ddc84; padding:14mm 12mm; font-family:'JetBrains Mono', monospace; }
+  .logp h1 { font-family:'Press Start 2P'; font-size:26px; margin:0 0 3mm; }
+  .logp .sub { color:#8b949e; font-size:13px; margin-bottom:8mm; }
+  .logp .ln { font-size:19px; font-weight:700; line-height:1.55; margin-bottom:2.2mm; letter-spacing:.5px; }
+  .logp .ln span { color:#ffd23f; display:inline-block; width:12mm; }
+  body.ink .logp { background:#fff; color:#111; border:3px solid #111; } body.ink .logp .ln span { color:#111; }
+  body.ink table.key td { color:#111 !important; background:#fff !important; border-color:#111; }
+  body.ink .gate, body.ink .letter, body.ink .start { background:#fff; color:#111; border:3px solid #111; }
+  body.ink .letter .L, body.ink .gate h2, body.ink .start h1 { color:#111; text-shadow:none; }
+  body.ink .letter .B, body.ink .gate .code, body.ink .start p { color:#111; }
+  @media print { body { background:#fff; } .bar { display:none; } .sheet { margin:0; } }
+</style>
+</head>
+<body>
+<div class="bar">PRINT PAGE - <?= data.game ?> <button onclick="window.print()">PRINT</button>
+  <button onclick="document.body.classList.toggle('ink')">SAVE INK (WHITE)</button>
+  <span style="color:#8b949e;font-size:9px;margin-left:12px">Chrome: Print &gt; More settings &gt; Background graphics ON, Margins Default</span></div>
+<div id="out"></div>
+<script>
+const D = <?!= JSON.stringify(data) ?>;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const out = document.getElementById('out');
+let html = '', qrs = [], qn = 0;
+function qr(text) { const id = 'q' + (qn++); qrs.push([id, text]); return '<div class="qr" id="' + id + '"></div>'; }
+
+// 1. organiser sheet
+html += '<div class="sheet"><div class="org"><h1>ORGANISER SHEET</h1>' +
+  '<div class="warn"><b>Every team has different passwords.</b> They are made on the server when a team registers. ' +
+  'To help a team, open the Google Sheet, tab <b>Teams</b>, column <b>Answers (organiser)</b>.</div>' +
+  '<b>Game link:</b> ' + esc(D.appUrl) + '<br><b>TV leaderboard:</b> ' + esc(D.appUrl) + '?page=tv<br><b>Email for layer 6:</b> ' + esc(D.huntEmail) +
+  '<table><tr><th>Layer</th><th>Level</th><th>Title</th><th>What to put up</th><th>QR code</th></tr>' +
+  D.titles.map((t, i) => { const n = i + 1, g = D.gates.find(x => x.n === n);
+    const what = g ? esc(g.place) : n === 1 ? 'IT Week poster (password = the one you hashed)' : n === 4 ? '17 letter cards on the staircases' : n === 6 ? 'nothing (email robot)' : 'nothing (phone only)';
+    return '<tr><td>' + n + '</td><td>' + D.diffs[i] + '</td><td>' + esc(t) + '</td><td>' + what + '</td><td>' + (g ? g.code : '') + '</td></tr>'; }).join('') + '</table>' +
+  '<b>Pages to print:</b> start poster &middot; 5 access point cards &middot; CIPHER KEY (library) &middot; SERVER LOG (canteen) &middot; 17 stair letters.<br><br>' +
+  '<b>Stair cards:</b> put them on different staircases, in a random order. Letter = number: ' +
+  Object.keys(D.cards).map(k => k + '=' + D.cards[k]).join(', ') + '.<br><br>' +
+  '<b>Hunt day:</b> run <i>installMailTrigger</i> in the morning, <i>removeMailTrigger</i> after the hunt. ' +
+  'Fix a team: tab Teams, <b>Level</b> = layers done, <b>Unlocked</b> TRUE/FALSE. Remove a team from the TV: <b>Hidden</b> = TRUE.</div></div>';
+
+// 2. start poster
+html += '<div class="sheet"><div class="start"><h1>' + esc(D.game) + '</h1><p>ESCAPE HUNT &middot; SCAN TO START</p>' + qr(D.appUrl) +
+  '<p style="font-size:12px;color:#8b949e;margin-top:8mm">' + esc(D.event) + '</p></div></div>';
+
+// 3. access point cards, 2 per page
+for (let i = 0; i < D.gates.length; i += 2) {
+  html += '<div class="sheet">';
+  [D.gates[i], D.gates[i + 1]].forEach(g => {
+    if (!g) { html += '<div class="half"></div>'; return; }
+    html += '<div class="half"><div class="gate">' + qr(D.appUrl + '?s=' + g.code) + '<div><h2>ACCESS POINT<br>LAYER ' + g.n + '</h2>' +
+      '<div class="t">Scan me with your phone camera to unlock the next layer.<br>Please leave this card here for the other teams.</div>' +
+      '<div class="code">CODE: ' + g.code + '</div><div class="place">' + esc(D.game) + ' &middot; ' + esc(g.place) + '</div></div></div></div>';
+  });
+  html += '</div>';
+}
+
+// 4. cipher key (library)
+const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const row = (arr, cls) => '<tr>' + arr.map(c => '<td class="' + cls + '">' + c + '</td>').join('') + '</tr>';
+html += '<div class="sheet"><div class="start" style="justify-content:flex-start;padding-top:18mm"><h1 style="font-size:34px">CIPHER KEY</h1>' +
+  '<p style="font-size:13px">LAYER 2 &middot; Normal letter on top, BYTE\'s secret letter below</p>' +
+  '<table class="key">' + row(AB.slice(0, 13), 'n') + row(D.subst.split('').slice(0, 13), 's') + '</table>' +
+  '<table class="key">' + row(AB.slice(13), 'n') + row(D.subst.split('').slice(13), 's') + '</table>' +
+  '<p style="font-size:11px;color:#8b949e;margin-top:10mm">' + esc(D.game) + ' &middot; leave this card here</p></div></div>';
+
+// 5. server log (canteen)
+html += '<div class="sheet"><div class="logp"><h1>&gt; SERVER LOG</h1><div class="sub">LAYER 3 &middot; byte-os v6.6 &middot; do not remove</div>' +
+  D.log.map((l, i) => '<div class="ln"><span>' + String(i + 1).padStart(2, '0') + '</span>' + esc(l) + '</div>').join('') + '</div></div>';
+
+// 6. stair letters, 2 per page
+const L = Object.keys(D.cards);
+for (let i = 0; i < L.length; i += 2) {
+  html += '<div class="sheet">';
+  [L[i], L[i + 1]].forEach(k => {
+    if (!k) { html += '<div class="half"></div>'; return; }
+    html += '<div class="half"><div class="letter"><div class="tag">' + esc(D.game) + ' &middot; LAYER 4</div><div class="L">' + k +
+      '</div><div class="B">' + D.cards[k].toString(2).padStart(5, '0') + '</div></div></div>';
+  });
+  html += '</div>';
+}
+out.innerHTML = html;
+qrs.forEach(([id, text]) => { try { new QRCode(document.getElementById(id), { text, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {} });
+</script>
+</body>
+</html>
